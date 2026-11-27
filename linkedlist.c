@@ -70,6 +70,22 @@ void insertAtTail( LinkedList_t* list, int data){
 }
 
 void deleteList(LinkedList_t* list){
+    if( list == NULL || list->head == NULL){
+        return;
+    }
+
+    if( cycleDetection(list)){
+        // break the loop
+        Node_t* slow = list->head;
+        Node_t* fast = list->head->next;
+        while( slow!= fast){
+            slow = slow->next;
+            fast = fast->next->next;
+        }
+        fast->next = NULL;
+        return ;
+    }
+
     Node_t* current = list->head;
     while(current!=NULL){
         Node_t* temp = current;
@@ -113,8 +129,6 @@ bool cycleDetection(LinkedList_t* list){
             return true;
         }
         temp = temp->next;
-        
-
     }
     return false;
 }
