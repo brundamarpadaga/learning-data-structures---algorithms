@@ -8,7 +8,7 @@ typedef struct Student {
     int* studentId;
     person_t* person; // pointer to the base class (person_t)
     Grade grade;
-} student_t;
+} student_t; // student_t = struct Student;
 
 const char* grades[] = {"A", "A-", "B", "B-", "C"};
 

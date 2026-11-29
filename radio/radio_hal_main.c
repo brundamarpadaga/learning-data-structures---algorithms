@@ -61,8 +61,8 @@ uint8_t chipB_receive(uint8_t *buf, uint8_t max_len){
   return 0;
 }
 
-radio_hal_t chip_a_hal = {chip_a_init, chipA_set_channel, chipA_transmit, chipA_receive} ;
-radio_hal_t chip_b_hal = {chip_b_init, chipB_set_channel, chipB_transmit, chipB_receive}  ;
+radio_hal_t chip_a_hal = {.init = chip_a_init, .set_channel = chipA_set_channel, .transmit = chipA_transmit, .receive = chipA_receive};
+radio_hal_t chip_b_hal = {.init = chip_b_init, .set_channel = chipB_set_channel, .transmit = chipB_transmit, .receive = chipB_receive};
 
 void send_packet(const radio_hal_t *hal, uint8_t ch, const uint8_t *data, uint8_t len){
 
