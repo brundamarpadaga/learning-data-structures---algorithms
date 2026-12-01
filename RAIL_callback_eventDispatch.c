@@ -32,11 +32,32 @@ void event_subscribe(event_bus_t *bus, event_cb_t cb, uint32_t mask) {
     bus->count++;
 }
 
+void event_unsubscribe(event_bus_t* bus, uint32_t mask){
+    int event_index = -1;
+    for (int i = 0; i < bus->count; i++){
+        if(bus->listeners[i].mask == mask){
+            event_index = i; 
+            break;
+        }
+    }
+    if( event_index == -1){
+        printf( "WARNING: did not find the event listener with mask: %d \n", mask );
+        return;
+    }
+    else{
+        printf( "listener[%d] unsubscribed \n", event_index);
+        for( int j = event_index; j < bus->count-1; j++){
+            bus->listeners[j] = bus->listeners[j+1];
+        }
+        bus->count--;
+    }
+}
+
 /* Fire events — call every listener whose mask overlaps with events */
 void event_fire(event_bus_t *bus, uint32_t events) {
     for( int i = 0; i < bus->count ; i++){
         if( events & bus->listeners[i].mask  ){
-            bus->listeners[i].cb(events);
+            bus->listeners[i].cb(events & bus->listeners[i].mask);
         }
     }
 }
@@ -52,6 +73,13 @@ void on_error(uint32_t events) {
     printf("Error handler fired, events=0x%02X\n", events);
 }
 
+void print_listeners(event_bus_t* bus){
+    for(int i = 0; i < bus->count; i++){
+        printf( "listener[%d]: Mask = %08x ", i, bus->listeners[i].mask);
+    }
+    printf("\n");
+}
+
 int main() {
     event_bus_t bus = {0};
 
@@ -59,6 +87,8 @@ int main() {
     event_subscribe(&bus, on_tx,    EVENT_TX_DONE);
     event_subscribe(&bus, on_error, EVENT_CRC_ERROR | EVENT_TIMEOUT);
 
+
+    print_listeners(&bus);
     printf("--- firing RX_DONE ---\n");
     event_fire(&bus, EVENT_RX_DONE);
 
@@ -67,4 +97,9 @@ int main() {
 
     printf("--- firing TX_DONE | CRC_ERROR ---\n");
     event_fire(&bus, EVENT_TX_DONE | EVENT_CRC_ERROR);
+
+    event_unsubscribe(&bus, EVENT_CRC_ERROR);
+    print_listeners(&bus);
+
+
 }

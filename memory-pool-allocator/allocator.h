@@ -14,6 +14,4 @@ typedef struct {
 void*  pool_alloc(mem_pool_t *p);
 void   pool_free(mem_pool_t *p, void *ptr);
 
-
-
 #endif
